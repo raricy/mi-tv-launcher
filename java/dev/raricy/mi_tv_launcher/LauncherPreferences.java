@@ -170,11 +170,8 @@ public final class LauncherPreferences {
     public static List<String> createDefaultFavorites(List<AppRepository.AppEntry> installedApps) {
         String[] preferredPackages = {
                 "com.google.android.youtube.tv",
-                "ru.kinopoisk.tv",
                 "rtb.mobile.android",
                 "org.videolan.vlc",
-                "com.falcofemoralis.hdrezkaapp",
-                "com.lazycatsoftware.lmd"
         };
         List<String> favoritePackageNames = new ArrayList<>();
         for (String preferredPackage : preferredPackages) {
