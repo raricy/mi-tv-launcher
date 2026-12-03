@@ -1,66 +1,73 @@
 # mi-tv-launcher
 
-Native Java launcher for Android TV (API 28), without Gradle and external dependencies.
-Drawing entirely on Canvas, «liquid glass» — custom box-blur wallpapers.
+Native Java launcher for Android TV (API 28) with an Apple TV inspired home screen.
+No Gradle, no third-party dependencies: everything is drawn on a single Canvas and the
+“liquid glass” panels use a custom box blur of the wallpaper.
+
+Package: `dev.raricy.mi_tv_launcher`.
 
 ## Structure
 
 | File | Purpose |
 |------|---------|
-| `AndroidManifest.xml` | HOME activity, MiKeyActivity (fallback for Mi button intent) |
-| `java/.../HomeActivity.java` | screen switching, KEYCODE_YELLOW → YouTube, HOME intent |
-| `java/.../HomeView.java` | wallpapers, clock, dock, focus, app launching |
-| `java/.../AllAppsView.java` | grid of all apps, pages |
-| `java/.../SettingsView.java` | accent, background, favorites, Mi button |
-| `java/.../FavoritesView.java` | selection of favorites (up to 8, with checkboxes) |
-| `java/.../AppRepo.java` | list of LEANBACK/LAUNCHER applications, app start |
-| `java/.../Prefs.java` | SharedPreferences: accent, bg, favorites, mi |
-| `java/.../Ui.java` | sizes, fonts, blur, icons, glass, glyphs |
-| `res/values/*` | theme and application name |
+| `AndroidManifest.xml` | Home activity, accessibility service and Mi intent fallback |
+| `HomeActivity.java` | Screen switching, Mi button handling, TV settings shortcut |
+| `HomeView.java` | Wallpaper, clock, glass dock, focus and slideshow |
+| `AllAppsView.java` | Paginated grid of installed applications |
+| `SettingsView.java` | Accent color, background, favorites, Mi button, TV settings |
+| `FavoritesView.java` | Dock selection (up to 8 applications) |
+| `AppPickerView.java` | Mi button target picker |
+| `PhotoPickerView.java` | Wallpaper picker and slideshow switch |
+| `AppRepository.java` | Installed applications snapshot and launch helpers |
+| `LauncherPreferences.java` | SharedPreferences: accent, wallpaper, favorites, Mi target |
+| `UiKit.java` | Dimensions, typefaces, blur, icons, glass panels, glyphs |
+| `MiAccessibilityService.java` | Captures the physical Mi button through the accessibility key filter |
+| `MiKeyActivity.java` | Fallback for firmware that sends the Mi button as an intent |
 | `build.sh` | aapt2 → javac → d8 → zipalign → apksigner |
+| `deploy.sh` | Build, install, restart and re-enable the Mi accessibility service |
 
 ## Development
 
-Install SDK and JDK 21:
+Install the SDK and JDK 21 once:
 
 ```bash
-cd app
-./setup_sdk.sh          # downloads platform-28 and build-tools 36 in ~/.android-sdk
+./setup_sdk.sh
 ```
 
-For hot reload:
+Build, install and restart the launcher on the TV:
 
 ```bash
-# Rebuild + reinstall + restart (and re-enable accessibility for Mi)
 ./deploy.sh 192.168.1.14:5555
 ```
 
-`deploy.sh` runs: `build.sh` → `adb install -r` → `am force-stop` → `am start` →
-`settings put secure enabled_accessibility_services ...` → **reboot**
-(without reboot, accessibility service will not rebind and Mi button will not work). Skip reboot with
-`./deploy.sh 192.168.1.14:5555 --no-reboot`.
+`deploy.sh` runs `build.sh`, installs the APK, restarts the launcher, re-enables the
+accessibility service and reboots the TV. The reboot is required because Android does not
+rebind an accessibility service after the APK is replaced. Skip it with
+`./deploy.sh 192.168.1.14:5555 --no-reboot`, but the Mi button will not work until the
+next reboot.
 
 Useful commands:
 
 ```bash
-adb -s 192.168.1.14:5555 logcat -s TVHome        # debug
-adb -s 192.168.1.14:5555 shell pm clear dev.raricy.tvhome   # clear prefs
+adb -s 192.168.1.14:5555 logcat                       # debug output
+adb -s 192.168.1.14:5555 shell pm clear dev.raricy.mi_tv_launcher
 ```
 
 ## Build
 
-Required: JDK 21, Android SDK platform 28 (`android.jar`) and build-tools with `aapt2`, `d8`, `apksigner`, `zipalign`.
+Required: JDK 21, Android SDK platform 28 (`android.jar`) and build-tools 36
+(`aapt2`, `d8`, `zipalign`, `apksigner`).
 
 ```bash
-cd app
 BT=/path/to/build-tools/36.0.0 \
 AJ=/path/to/platforms/android-28/android.jar \
 JAVA_HOME=/path/to/jdk-21 ./build.sh
-# result: app/build/home.apk
+# result: build/home.apk
 ```
 
-`build-tools 34` contains d8 8.2.2 with a bug (NPE on some classes) — used 36.
-If d8 crashes on `EnclosingMethod`, check if the anonymous classes are not created in field initializers.
+The sources are compiled with `-source 8 -target 8` because d8 does not accept newer
+class-file versions. Build-tools 34 ships d8 8.2.2, which crashes on some anonymous
+classes; build-tools 36 is used instead.
 
 ## Install
 
@@ -71,7 +78,18 @@ adb shell pm disable-user --user 0 com.google.android.katniss
 adb shell cmd package set-home-activity dev.raricy.mi_tv_launcher/.HomeActivity
 ```
 
-## Mi button limitations
+## Mi button
 
-Real Mi button is received as `KEYCODE_BUTTON_4` (191) and consumed by the system policy
-(`WindowManager: interceptKeyTq keycode=191`), after which the system tries to launch `com.mitv.tvhome.atv`. The app does not receive this keycode; package replacement is impossible (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`, signatures do not match). Without root/firmware, the button cannot be reassigned. `MiKeyActivity` remains a fallback for the intent `com.mitv.tvhome.action.HotKeyDealIntent`.
+The firmware reports the physical Mi button as `KEYCODE_BUTTON_4` (191) with hardware scan
+codes 399–400 and consumes it before it reaches the focused application. `MiAccessibilityService`
+requests the accessibility key filter (`flagRequestFilterKeyEvents`) and intercepts the key,
+which is the same mechanism used by Button Mapper. The service is enabled with:
+
+```bash
+adb shell settings put secure enabled_accessibility_services \
+    dev.raricy.mi_tv_launcher/dev.raricy.mi_tv_launcher.MiAccessibilityService
+adb shell settings put secure accessibility_enabled 1
+```
+
+The target is configurable in Settings → Mi button: any installed application or the
+All Apps screen.
