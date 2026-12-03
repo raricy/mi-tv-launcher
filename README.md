@@ -4,7 +4,9 @@ Native Java launcher for Android TV (API 28) with an Apple TV inspired home scre
 No Gradle, no third-party dependencies: everything is drawn on a single Canvas and the
 “liquid glass” panels use a custom box blur of the wallpaper.
 
-Package: `dev.raricy.mi_tv_launcher`.
+| | |
+|:---:|:---:|
+| ![home](./pics/home.png) | ![all apps](./pics/apps.png) | ![settings](./pics/settings.png) |
 
 ## Structure
 
