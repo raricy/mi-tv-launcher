@@ -32,9 +32,14 @@ mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 echo "== aapt2 compile"
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 
+cp AndroidManifest.xml "$OUT/AndroidManifest.xml"
+sed -i '' \
+  "s/android:versionName=\"[^\"]*\"/android:versionName=\"$VERSION\"/" \
+  "$OUT/AndroidManifest.xml"
+
 echo "== aapt2 link"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" \
-    --manifest AndroidManifest.xml \
+    --manifest "$OUT/AndroidManifest.xml" \
     --java "$OUT/gen" \
     --min-sdk-version 28 --target-sdk-version 28 \
     "$OUT/res.zip"

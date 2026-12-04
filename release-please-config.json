@@ -1,0 +1,6 @@
+{
+  "release-type": "simple",
+  "package-name": "mi_tv_launcher",
+  "version-file": "VERSION",
+  "include-v-in-tag": true
+}
