@@ -34,6 +34,7 @@ File Structure & Practices
 - Documentation. Use Javadoc comments (/** ... */) for public classes and methods, and standard // or /* ... */ comments sparingly to explain why complex logic exists rather than what the code does.
 
 ## PR instructions
+
 - Title format: [\<Component\>] \<Title\>
 - Keep diffs small and focused
 - Tests are required for new features
@@ -42,14 +43,17 @@ File Structure & Practices
 ## Boundaries
 
 ### Allowed without prompting
+
 - Read files, list directories
 - Single file linting, type checking, formatting
 
 ### Require approval first
+
 - Package installations
 - Git operations (`git push`, `git commit`)
 - File deletion
 - Running full build or E2E test suites
 
 ### Never Do
+
 - Never hardcode API keys, secrets, or local environment variables.

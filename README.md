@@ -4,14 +4,16 @@ Native Java launcher for Android TV (API 28) with an Apple TV inspired home scre
 No Gradle, no third-party dependencies: everything is drawn on a single Canvas and the
 “liquid glass” panels use a custom box blur of the wallpaper.
 
-| | |
-|:---:|:---:|
-| ![home](./pics/home.png) | ![all apps](./pics/apps.png) | ![settings](./pics/settings.png) |
+<p float="left">
+    <img src="./pics/home.png" width="33%" alt="Home"/>
+    <img src="./pics/apps.png" width="33%" alt="All Apps"/>
+    <img src="./pics/settings.png" width="33%" alt="Settings"/>
+</p>
 
 ## Structure
 
 | File | Purpose |
-|------|---------|
+| ------ | --------- |
 | `AndroidManifest.xml` | Home activity, accessibility service and Mi intent fallback |
 | `HomeActivity.java` | Screen switching, Mi button handling, TV settings shortcut |
 | `HomeView.java` | Wallpaper, clock, glass dock, focus and slideshow |
@@ -82,20 +84,6 @@ adb shell pm disable-user --user 0 com.google.android.tvlauncher
 adb shell pm disable-user --user 0 com.google.android.katniss
 adb shell cmd package set-home-activity dev.raricy.mi_tv_launcher/.HomeActivity
 ```
-
-## Releases
-
-Use Conventional Commits on `main`. Release Please opens a PR that bumps
-`VERSION` and updates the changelog. When that PR is merged, GitHub Actions
-builds the tagged source and attaches `home.apk` to the GitHub release. Enable
-**Allow GitHub Actions to create and approve pull requests** in the repository's
-Actions settings so the workflow can open the release PR. If the APK job fails
-after the release is created, rerun the failed job.
-
-The APK takes its display version from `VERSION`. Stable versions use
-`major * 1000000 + minor * 1000 + patch` for Android's update code, with minor
-and patch each below 1000. Published APKs use the repository's existing debug
-keystore to support in-place upgrades for installs signed with that key.
 
 ## Mi button
 
