@@ -5,6 +5,9 @@ cd "$(dirname "$0")"
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@21}"
 export PATH="$JAVA_HOME/bin:$PATH"
 
+appVersion="$(cat VERSION)"
+versionCode="$(bash scripts/version-code.sh "$appVersion")"
+
 SDK="${SDK:-$HOME/.android-sdk-dsh}"
 if [ -z "$BT" ]; then
   if [ -x "$SDK/build-tools/36.0.0/aapt2" ]; then
@@ -32,14 +35,10 @@ mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 echo "== aapt2 compile"
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 
-cp AndroidManifest.xml "$OUT/AndroidManifest.xml"
-sed -i '' \
-  "s/android:versionName=\"[^\"]*\"/android:versionName=\"$VERSION\"/" \
-  "$OUT/AndroidManifest.xml"
-
 echo "== aapt2 link"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" \
-    --manifest "$OUT/AndroidManifest.xml" \
+    --manifest AndroidManifest.xml \
+    --version-name "$appVersion" --version-code "$versionCode" --replace-version \
     --java "$OUT/gen" \
     --min-sdk-version 28 --target-sdk-version 28 \
     "$OUT/res.zip"
