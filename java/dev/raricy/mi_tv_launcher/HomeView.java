@@ -22,8 +22,8 @@ import java.util.Locale;
 /**
  * Home screen: wallpaper, clock and the glass dock with favorite applications.
  *
- * <p>The view draws everything on a single canvas and keeps the dock bitmap cached until
- * the number of favorites changes.</p>
+ * <p>The view draws everything on a single canvas and caches the dock bitmap using the favorite count
+ * and the current wallpaper.</p>
  */
 public class HomeView extends View {
 
@@ -82,6 +82,7 @@ public class HomeView extends View {
 
     private int focusedIndex;
     private Bitmap dockBitmap;
+    private Bitmap dockBlurSource;
     private int dockWidth;
     private int dockHeight;
     private int dockLeft;
@@ -187,6 +188,7 @@ public class HomeView extends View {
                 UiKit.px(DOCK_GLASS_CORNER_RADIUS_DP), glassSourceRect,
                 DOCK_GLASS_DARK_ALPHA, DOCK_GLASS_TINT_ALPHA);
         dockFavoriteCount = favoriteCount;
+        dockBlurSource = UiKit.blurredWallpaperBitmap;
     }
 
     @Override
@@ -194,7 +196,8 @@ public class HomeView extends View {
         drawBackground(canvas);
         drawClock(canvas);
 
-        if (dockBitmap == null || dockFavoriteCount != favoriteApps.size()) {
+        if (dockBitmap == null || dockFavoriteCount != favoriteApps.size()
+                || dockBlurSource != UiKit.blurredWallpaperBitmap) {
             buildDockBitmap();
         }
         if (dockBitmap != null) {

@@ -560,7 +560,18 @@ public final class UiKit {
         panelCanvas.save();
         panelCanvas.clipPath(panelPath);
         if (blurredWallpaperBitmap != null) {
-            panelCanvas.drawBitmap(blurredWallpaperBitmap, sourceRect,
+            int blurWidth = blurredWallpaperBitmap.getWidth();
+            int blurHeight = blurredWallpaperBitmap.getHeight();
+            float scaleX = blurWidth / (float) screenWidth;
+            float scaleY = blurHeight / (float) screenHeight;
+            int left = Math.max(0, Math.min(blurWidth - 1, (int) (sourceRect.left * scaleX)));
+            int top = Math.max(0, Math.min(blurHeight - 1, (int) (sourceRect.top * scaleY)));
+            int right = Math.max(left + 1,
+                    Math.min(blurWidth, (int) Math.ceil(sourceRect.right * scaleX)));
+            int bottom = Math.max(top + 1,
+                    Math.min(blurHeight, (int) Math.ceil(sourceRect.bottom * scaleY)));
+            Rect blurSourceRect = new Rect(left, top, right, bottom);
+            panelCanvas.drawBitmap(blurredWallpaperBitmap, blurSourceRect,
                     new Rect(0, 0, width, height), bitmapPaint());
         } else {
             panelCanvas.drawRect(0, 0, width, height, fillPaint(0xFF15131F));

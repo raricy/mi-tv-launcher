@@ -103,6 +103,7 @@ public class SettingsView extends View {
     private int panelLeft;
     private int panelTop;
     private Bitmap panelBitmap;
+    private Bitmap panelBlurSource;
     private int panelBackgroundMode = -1;
 
     public SettingsView(Context context, LauncherPreferences preferences,
@@ -145,7 +146,8 @@ public class SettingsView extends View {
         panelTop = (UiKit.screenHeight - panelHeight) / 2;
 
         int backgroundMode = preferences.backgroundMode();
-        if (panelBitmap == null || panelBackgroundMode != backgroundMode) {
+        if (panelBitmap == null || panelBackgroundMode != backgroundMode
+                || panelBlurSource != UiKit.blurredWallpaperBitmap) {
             int glassMargin = (int) UiKit.px(PANEL_GLASS_MARGIN_DP);
             Rect glassSourceRect = new Rect(
                     panelLeft - glassMargin,
@@ -156,6 +158,7 @@ public class SettingsView extends View {
                     UiKit.px(PANEL_CORNER_RADIUS_DP), glassSourceRect,
                     PANEL_DARK_ALPHA, PANEL_TINT_ALPHA);
             panelBackgroundMode = backgroundMode;
+            panelBlurSource = UiKit.blurredWallpaperBitmap;
         }
         canvas.drawBitmap(panelBitmap, panelLeft, panelTop, null);
 
