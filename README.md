@@ -93,9 +93,7 @@ requests the accessibility key filter (`flagRequestFilterKeyEvents`) and interce
 which is the same mechanism used by Button Mapper. The service is enabled with:
 
 ```bash
-adb shell settings put secure enabled_accessibility_services \
-    dev.raricy.mi_tv_launcher/dev.raricy.mi_tv_launcher.MiAccessibilityService
-adb shell settings put secure accessibility_enabled 1
+bash scripts/enable-mi-accessibility.sh 192.168.1.14:5555
 ```
 
 The target is configurable in Settings → Mi button: any installed application or the
