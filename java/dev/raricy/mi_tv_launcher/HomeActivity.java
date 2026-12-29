@@ -9,6 +9,9 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Single activity that hosts every launcher screen: home dock, All Apps, Settings,
  * favorites picker, Mi button picker and wallpaper picker.
@@ -88,7 +91,11 @@ public class HomeActivity extends Activity implements HomeView.Callback,
     @Override
     protected void onResume() {
         super.onResume();
+        List<AppRepository.AppEntry> previousApps = new ArrayList<>(appRepository.installedApps);
         appRepository.reloadInstalledApps(this);
+        if (activeView instanceof GridFocus.Restorable) {
+            ((GridFocus.Restorable) activeView).restoreFocus(previousApps);
+        }
         UiKit.reloadWallpaper(this);
         if (homeView != null) {
             homeView.refreshFavorites();

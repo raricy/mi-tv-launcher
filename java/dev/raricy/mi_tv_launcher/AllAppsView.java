@@ -15,7 +15,7 @@ import java.util.List;
  * <p>The grid shows six columns and three rows per page; left and right presses on the
  * edges switch pages.</p>
  */
-public class AllAppsView extends View {
+public class AllAppsView extends View implements GridFocus.Restorable {
 
     /** Receives navigation events from the All Apps grid. */
     public interface Callback {
@@ -67,6 +67,15 @@ public class AllAppsView extends View {
     public void resetToFirstPage() {
         currentPage = 0;
         focusedIndex = 0;
+        invalidate();
+    }
+
+    @Override
+    public void restoreFocus(List<AppRepository.AppEntry> previousApps) {
+        int restoredIndex = GridFocus.restore(previousApps, appRepository.installedApps,
+                focusedIndex);
+        focusedIndex = Math.max(0, restoredIndex);
+        currentPage = focusedIndex / ITEMS_PER_PAGE;
         invalidate();
     }
 
@@ -163,6 +172,10 @@ public class AllAppsView extends View {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         int appCount = appRepository.installedApps.size();
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            callback.onBackRequested();
+            return true;
+        }
         if (appCount == 0) {
             return super.onKeyDown(keyCode, event);
         }
@@ -207,9 +220,6 @@ public class AllAppsView extends View {
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
                 callback.onAppSelected(appRepository.installedApps.get(focusedIndex));
-                return true;
-            case KeyEvent.KEYCODE_BACK:
-                callback.onBackRequested();
                 return true;
             default:
                 return super.onKeyDown(keyCode, event);

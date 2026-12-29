@@ -14,7 +14,7 @@ import java.util.List;
  *
  * <p>The last selected favorite cannot be removed, otherwise the dock would become empty.</p>
  */
-public class FavoritesView extends View {
+public class FavoritesView extends View implements GridFocus.Restorable {
 
     /** Receives navigation events from the favorites picker. */
     public interface Callback {
@@ -61,6 +61,15 @@ public class FavoritesView extends View {
         this.callback = callback;
         setFocusable(true);
         setFocusableInTouchMode(true);
+    }
+
+    @Override
+    public void restoreFocus(List<AppRepository.AppEntry> previousApps) {
+        int restoredIndex = GridFocus.restore(previousApps, appRepository.installedApps,
+                focusedIndex);
+        focusedIndex = Math.max(0, restoredIndex);
+        currentPage = focusedIndex / ITEMS_PER_PAGE;
+        invalidate();
     }
 
     private int pageCount() {
@@ -187,6 +196,10 @@ public class FavoritesView extends View {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         int appCount = appRepository.installedApps.size();
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            callback.onFavoritesDone();
+            return true;
+        }
         if (appCount == 0) {
             return super.onKeyDown(keyCode, event);
         }
@@ -230,9 +243,6 @@ public class FavoritesView extends View {
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
                 toggleFavorite(appRepository.installedApps.get(focusedIndex));
-                return true;
-            case KeyEvent.KEYCODE_BACK:
-                callback.onFavoritesDone();
                 return true;
             default:
                 return super.onKeyDown(keyCode, event);

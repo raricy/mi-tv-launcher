@@ -15,7 +15,7 @@ import java.util.List;
  * <p>The first grid item opens the All Apps screen, the rest are regular applications.
  * The current choice is marked with a check badge.</p>
  */
-public class AppPickerView extends View {
+public class AppPickerView extends View implements GridFocus.Restorable {
 
     /** Receives navigation events from the Mi button picker. */
     public interface Callback {
@@ -69,6 +69,15 @@ public class AppPickerView extends View {
 
     private int itemCount() {
         return appRepository.installedApps.size() + 1;
+    }
+
+    @Override
+    public void restoreFocus(List<AppRepository.AppEntry> previousApps) {
+        int restoredIndex = GridFocus.restore(previousApps, appRepository.installedApps,
+                focusedIndex - 1);
+        focusedIndex = restoredIndex + 1;
+        currentPage = focusedIndex / ITEMS_PER_PAGE;
+        invalidate();
     }
 
     private int pageCount() {
